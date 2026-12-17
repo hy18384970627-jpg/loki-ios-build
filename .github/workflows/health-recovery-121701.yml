@@ -1,0 +1,881 @@
+name: Build Loki health background refresh for iPhone 121701
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/health-recovery-121701.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: loki-health-recovery-121701
+  cancel-in-progress: false
+jobs:
+  app:
+    runs-on: xcode-27
+    timeout-minutes: 48
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-iphone-control
+          ref: 8be1a93226edf64a2be9678f429383bc891f3dce
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-ios-build
+          ref: d6b09385be43ff8b595f01c0729dad073f83fd82
+          path: verified-recipe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-ios-build
+          ref: bdf05059603c369e0f2cceb56890ed1fa2f7d437
+          path: prior-recipe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-ios-build
+          ref: 3d5400d4edd282c8353fe9ca5f811e64fa35d2a5
+          path: notify-base-recipe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-ios-build
+          ref: 555062cda24502d988752cfb072df51bdf0498f4
+          path: time-base-recipe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-ios-build
+          ref: 3640476e16425c88d43f258027432c102838cb4a
+          path: mood-desk-base-recipe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-ios-build
+          ref: 94570727471955e14c95ba446dbef62aaeb29caa
+          path: health-wake-base-recipe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-ios-build
+          ref: ee5fc9af98d33c71deb0661f8012cea46f2b87ae
+          path: launch-base-recipe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-ios-build
+          ref: 0872673023b590e71745ee3805dd865fd7d60140
+          path: consent-base-recipe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-ios-build
+          ref: 5c9a09a7a22e9cce113f09f8a9e01dc22ab7a08f
+          path: island-base-recipe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-ios-build
+          ref: 6d9820da3c1a2e39545b95fbe449ee4159d7c210
+          path: voice-base-recipe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-ios-build
+          ref: 1dc4b186993963063f659f1a1e00e20f2e86829d
+          path: appearance-base-recipe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hy18384970627-jpg/loki-ios-build
+          ref: db09b4e9fb0622dc16ea7d9c16247aed7eeda4ae
+          path: health-recovery-base
+          persist-credentials: false
+      - name: Reconstruct the verified 112306 client
+        shell: bash
+        run: |
+          echo 'd54539dcdda735f8ebf26f1f33c643a902c2d092aa00ff7e34e251813fd068ed  health-recovery-base/.github/workflows/chat-tidy-112306.yml' | shasum -a 256 -c -
+          ruby <<'PREVIOUS'
+          require 'yaml'
+          steps = YAML.load_file('health-recovery-base/.github/workflows/chat-tidy-112306.yml').fetch('jobs').fetch('app').fetch('steps')
+          ['Reconstruct the verified 112305 client','Apply reviewed chat appearance changes'].each do |name|
+            matches = steps.select { |s| s['name'] == name }
+            abort('Missing baseline step') unless matches.size == 1
+            step=matches.first
+            dir=step.fetch('working-directory','.')
+            abort('Unexpected baseline directory') unless ['.','app-source'].include?(dir)
+            system('/bin/bash','-e','-o','pipefail','-c',step.fetch('run'),chdir:dir) or abort(name)
+          end
+          PREVIOUS
+      - name: Apply reviewed health recovery changes
+        working-directory: app-source
+        shell: bash
+        run: |
+          python3 - <<'NORMALIZE'
+          from pathlib import Path
+          for name in ['Sources/App/HealthService.swift', 'Sources/App/Notifications.swift', 'Sources/App/HealthView.swift', 'Sources/App/NativeHealthSync.swift', 'Sources/App/LokiApp.swift']:
+              path=Path(name)
+              path.write_bytes(path.read_text('utf-8-sig').encode())
+          NORMALIZE
+          shasum -a 256 -c - <<'BASE'
+          8bb1d0c889fcb7b2366d865f258157bb94af16c6016ddcccea4281232edb1351  Sources/App/HealthService.swift
+          60f131e0ab8673d425abc651876c46ba316449687e84da5ce2dcdb3a633a61af  Sources/App/Notifications.swift
+          c1c2af93a5a4963bf0929d44af9695d438c0199db004e27e134109b90e65804d  Sources/App/HealthView.swift
+          86e40468377b5775835f69f3f1315a358b2b2a067ac1d5580f34d54e6d970ea1  Sources/App/NativeHealthSync.swift
+          99afffe30db3dc2201d5d9bb49e44bbbfec2a14ff8e29ef08ba9af13b1dcf716  Sources/App/LokiApp.swift
+          BASE
+          mkdir -p Tests/HealthRefreshPolicy
+          patch --batch -p1 <<'PATCH'
+          --- a/Sources/App/HealthService.swift
+          +++ b/Sources/App/HealthService.swift
+          @@ -1,6 +1,7 @@
+           import Foundation
+           import Combine
+           import HealthKit
+          +import UIKit
+           
+           struct HealthReading: Codable, Identifiable {
+               let id: String
+          @@ -26,7 +27,7 @@
+               @Published var sleepDetails: SleepDetails?
+               @Published var sleepTrend: [HealthDay] = []
+               var recentSleep: [SleepNight] = []
+          -    @Published var syncMessage = "尚未启用自动同步"
+          +    @Published var syncMessage = UserDefaults.standard.bool(forKey: "healthAutoSync") ? "已开启自动同步" : "尚未启用自动同步"
+               @Published var accessNote = ""
+               @Published var lastSyncedAt = UserDefaults.standard.object(forKey: "healthLastSync") as? Date
+               let store = HKHealthStore()
+          @@ -91,6 +92,11 @@
+                   if upload { await syncPending() }
+               }
+               private func collectReadings() async {
+          +        let background = HealthBackgroundRefresh.shared
+          +        guard UIApplication.shared.isProtectedDataAvailable else {
+          +            background.deferRead()
+          +            return
+          +        }
+                   var results: [HealthReading] = []
+                   var failures: [String] = []
+                   for (id, title, identifier, unit, label) in [
+          @@ -115,6 +121,11 @@
+                   do {
+                       if let sleep = try await sleepSummary() { results.append(sleep) }
+                   } catch { failures.append(error.localizedDescription) }
+          +        guard UIApplication.shared.isProtectedDataAvailable else {
+          +            background.deferRead()
+          +            return
+          +        }
+          +        background.readFinished(success: failures.isEmpty)
+                   if results.isEmpty, let error = failures.first { message = error; return }
+                   completedHealthRead = true
+                   readings = results
+          @@ -153,6 +164,7 @@
+                       try await store.disableAllBackgroundDelivery()
+                       observers.forEach { store.stop($0) }; observers.removeAll()
+                       UserDefaults.standard.set(false, forKey: "healthBackground")
+          +            HealthBackgroundRefresh.shared.schedule()
+                       return
+                   }
+                   installHealthObservers()
+          @@ -166,6 +178,7 @@
+                   }
+                   if !registered, let firstError { throw firstError }
+                   UserDefaults.standard.set(registered, forKey: "healthBackground")
+          +        HealthBackgroundRefresh.shared.schedule()
+                   if let firstError { syncMessage = "部分健康指标等待后台权限：\(firstError.localizedDescription)" }
+               }
+               func restoreObserversOnLaunch() {
+          @@ -221,19 +234,30 @@
+                   guard observers.isEmpty else { return }
+                   for type in types.compactMap({ $0 as? HKSampleType }) {
+                       let query = HKObserverQuery(sampleType: type, predicate: nil) { [weak self] _, completion, error in
+          -                guard error == nil else { completion(); return }
+                           Task { @MainActor [weak self] in
+          -                    guard let self else { completion(); return }
+          +                    guard let self, UserDefaults.standard.bool(forKey: "healthBackground") else {
+          +                        completion()
+          +                        return
+          +                    }
+          +                    HealthBackgroundRefresh.shared.deferRead()
+          +                    guard error == nil, UIApplication.shared.isProtectedDataAvailable else {
+          +                        completion()
+          +                        return
+          +                    }
+          +                    let lease = HealthObserverLease(completion)
+          +                    lease.begin()
+          +                    defer { lease.finish() }
+                               self.observedChanges += 1
+                               if type.identifier != HKQuantityTypeIdentifier.stepCount.rawValue &&
+                                   type.identifier != HKQuantityTypeIdentifier.heartRateVariabilitySDNN.rawValue {
+                                   self.sleepCacheUpdatedAt = nil
+                               }
+                               await self.refresh(upload: false)
+          +                    lease.acknowledge()
+          +                    guard !lease.expired, UserDefaults.standard.bool(forKey: "healthBackground") else { return }
+                               await self.syncPending()
+                               self.inventory.markObserved(type.identifier)
+                               LocationService.shared.refreshWeatherFromHealthDelivery()
+          -                    completion() // HealthKit is acknowledged even when the phone has no network.
+                           }
+                       }
+                       store.execute(query); observers.append(query)
+          --- a/Sources/App/Notifications.swift
+          +++ b/Sources/App/Notifications.swift
+          @@ -67,9 +67,15 @@
+               func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+                   UNUserNotificationCenter.current().delegate = self
+                   Task { @MainActor in DeskIslandPush.shared.observe() }
+          +        HealthBackgroundRefresh.shared.launch()
+                   HealthService.shared.restoreObserversOnLaunch()
+                   LocationService.shared.restoreAutomatic()
+                   return true
+          +    }
+          +    func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
+          +        Task { @MainActor in
+          +            _ = await HealthBackgroundRefresh.shared.catchUp()
+          +        }
+               }
+               func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+                   let token = deviceToken.map { String(format: "%02x", $0) }.joined()
+          --- a/Sources/App/HealthView.swift
+          +++ b/Sources/App/HealthView.swift
+          @@ -1,4 +1,5 @@
+           import SwiftUI
+          +import UIKit
+           
+           struct HealthView: View {
+               @EnvironmentObject private var health: HealthService
+          @@ -246,6 +247,9 @@
+               @EnvironmentObject private var health: HealthService
+               @EnvironmentObject private var app: AppState
+               @AppStorage("healthBackground") private var background = false
+          +    @AppStorage("healthReadDeferred") private var waitingForRead = false
+          +    @AppStorage("healthUploadDeferred") private var waitingForUpload = false
+          +    @AppStorage("healthRefreshUnavailable") private var schedulerUnavailable = false
+               @AppStorage("healthAutoSync") private var autoSync = false
+               @AppStorage("hrvCompanionEnabled") private var hrvCompanion = true
+               var body: some View {
+          @@ -283,8 +287,22 @@
+                           Toggle("允许系统后台更新健康卡片", isOn: Binding(get: { background }, set: { value in
+                               Task { do { try await health.background(value); background = value } catch { background = false; app.tell(error) } }
+                           }))
+          -                Text("后台更新由系统与手表同步决定。页面保留实际采样时间。")
+          +                Text("锁屏时 Apple 健康可能暂不可读。解锁后会在系统允许时补同步，保留原始采样时间。")
+                               .font(.caption).foregroundStyle(.secondary)
+          +                if autoSync && !background {
+          +                    Text("后台更新已关闭，无法自动补传。").font(.caption)
+          +                } else if autoSync && (UIApplication.shared.backgroundRefreshStatus != .available ||
+          +                    schedulerUnavailable) {
+          +                    Text("系统后台刷新受限。请检查「设置 → 通用 → 后台 App 刷新」和低电量模式。").font(.caption)
+          +                }
+          +                if autoSync && background && !health.busy {
+          +                    if waitingForRead {
+          +                        Text("有更新待读取，系统下次允许时将重新从 Apple 健康读取。").font(.caption)
+          +                    }
+          +                    if waitingForUpload {
+          +                        Text("有数据待补传，正在等待服务器确认保存。").font(.caption)
+          +                    }
+          +                }
+                           Text(health.syncMessage).font(.caption).foregroundStyle(.secondary)
+                           HealthArchiveProgress(inventory: health.inventory)
+                           if let synced = health.lastSyncedAt { Text("最近同步：\(synced.formatted())").font(.caption) }
+          --- a/Sources/App/NativeHealthSync.swift
+          +++ b/Sources/App/NativeHealthSync.swift
+          @@ -60,6 +60,7 @@
+               }
+               func queueSnapshot(enabled: Bool) {
+                   guard !enabled || completedHealthRead else { return }
+          +        if enabled { HealthBackgroundRefresh.shared.deferUpload() }
+                   pendingSnapshot = makeSnapshot(enabled: enabled)
+                   try? PrivateFiles.save(pendingSnapshot, "health-pending.json")
+               }
+          @@ -67,6 +68,7 @@
+                   if enabled { try await authorize() }
+                   else { inventory.pause() }
+                   UserDefaults.standard.set(enabled, forKey: "healthAutoSync")
+          +        HealthBackgroundRefresh.shared.schedule()
+                   queueSnapshot(enabled: enabled)
+                   if enabled {
+                       do { try await background(true) }
+          @@ -80,26 +82,41 @@
+               func syncPending() async {
+                   guard !syncing else { return }
+                   guard let snapshot = pendingSnapshot else { inventory.schedule(); return }
+          -        guard let base = UserDefaults.standard.string(forKey: "gatewayURL"), !SecureToken.read().isEmpty else {
+          +        let recovery = HealthBackgroundRefresh.shared
+          +        let sharing = UserDefaults.standard.bool(forKey: "healthAutoSync")
+          +        guard HealthRefreshPolicy.canSend(enabled: snapshot.enabled, sharing: sharing,
+          +                                          unlocked: UIApplication.shared.isProtectedDataAvailable) else {
+          +            if sharing { recovery.deferRead() }
+          +            return
+          +        }
+          +        let token = SecureToken.read()
+          +        guard let base = UserDefaults.standard.string(forKey: "gatewayURL"), !token.isEmpty else {
+          +            recovery.uploadFailed()
+                       syncMessage = "等手机配对并解锁后自动同步"; return
+                   }
+                   let encoded = snapshot.contentData
+          -        if snapshot.enabled && encoded == lastSyncedSamples {
+          +        if snapshot.enabled, let encoded, encoded == lastSyncedSamples {
+          +            recovery.uploadFinished()
+                       pendingSnapshot = nil; try? PrivateFiles.save(pendingSnapshot, "health-pending.json"); inventory.schedule(); return
+                   }
+                   syncing = true; defer { syncing = false }
+                   let background = UIApplication.shared.beginBackgroundTask(withName: "LokiHealthSync", expirationHandler: nil)
+                   defer { if background != .invalid { UIApplication.shared.endBackgroundTask(background) } }
+                   do {
+          -            _ = try await MobileAPI(base: base, token: SecureToken.read()).data("/v1/health", snapshot.payload, timeout: 8)
+          +            let receipt = try await MobileAPI(base: base, token: token).data("/v1/health", snapshot.payload, timeout: 8)
+          +            guard HealthRefreshPolicy.accepted(receipt) else {
+          +                throw LokiError.message("服务器未确认保存，稍后重试。")
+          +            }
+                       if snapshot.enabled { inventory.schedule() }
+                       lastSyncedSamples = snapshot.enabled ? encoded : nil
+                       lastSyncedAt = Date(); UserDefaults.standard.set(lastSyncedAt, forKey: "healthLastSync")
+                       syncMessage = snapshot.enabled ? "已自动同步给 Loki；使用原始采样时间" : "已暂停向 Loki 分享健康数据"
+                       if pendingSnapshot?.collectedAt == snapshot.collectedAt {
+          +                recovery.uploadFinished()
+                           pendingSnapshot = nil; try? PrivateFiles.save(pendingSnapshot, "health-pending.json")
+                       } else { Task { await syncPending() } }
+                   } catch {
+          +            if snapshot.enabled { recovery.uploadFailed() }
+                       if pendingSnapshot?.collectedAt != snapshot.collectedAt { Task { await syncPending() } }
+                       syncMessage = "等待下次联网同步：\(error.localizedDescription)"
+                   }
+          --- a/Sources/App/LokiApp.swift
+          +++ b/Sources/App/LokiApp.swift
+          @@ -67,6 +67,7 @@
+                                   if app.unlocked { await alarms.autoSyncCourses(api: app.api) }
+                               }
+                           } else if value == .background {
+          +                    HealthBackgroundRefresh.shared.schedule()
+                               if chatLock { app.unlocked = false }
+                               if !call.active { voice.stopRecording(keep: true) }
+                               try? device.torch(false)
+          @@ -74,10 +75,6 @@
+                       }
+                       .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
+                           app.restoreProtectedChat()
+          -                if UserDefaults.standard.bool(forKey: "healthAutoSync") {
+          -                    health.inventory.requestCatchUp(foreground: true)
+          -                    Task { await health.refresh() }
+          -                }
+                       }
+                       .onChange(of: app.unlocked) { _, value in
+                           if value { Task { await alarms.autoSyncCourses(api: app.api); await app.syncWallpaperReceipt(); await app.refreshCompanion(voice: voice) } }
+          --- /dev/null
+          +++ b/Sources/App/HealthBackgroundRefresh.swift
+          @@ -0,0 +1,217 @@
+          +import AppIntents
+          +import BackgroundTasks
+          +import UIKit
+          +
+          +// The deferred-read flag is saved first. Never make HealthKit wait for HTTPS.
+          +@MainActor
+          +final class HealthObserverLease {
+          +    private var completion: (() -> Void)?
+          +    private var background = UIBackgroundTaskIdentifier.invalid
+          +    private var deadline: Task<Void, Never>?
+          +    private(set) var expired = false
+          +
+          +    init(_ completion: @escaping () -> Void) { self.completion = completion }
+          +
+          +    func begin() {
+          +        background = UIApplication.shared.beginBackgroundTask(withName: "LokiHealthObserver") { [weak self] in
+          +            Task { @MainActor in
+          +                self?.expired = true
+          +                self?.finish()
+          +            }
+          +        }
+          +        deadline = Task { @MainActor [weak self] in
+          +            do { try await Task.sleep(for: .seconds(5)) } catch { return }
+          +            self?.acknowledge()
+          +        }
+          +    }
+          +
+          +    func acknowledge() {
+          +        deadline?.cancel()
+          +        deadline = nil
+          +        let callback = completion
+          +        completion = nil
+          +        callback?()
+          +    }
+          +
+          +    func finish() {
+          +        acknowledge()
+          +        if background != .invalid {
+          +            UIApplication.shared.endBackgroundTask(background)
+          +            background = .invalid
+          +        }
+          +    }
+          +}
+          +
+          +// Never store sample values, tokens, URLs or errors in preferences. A blocked
+          +// read needs a fresh HealthKit query, not an upload of the last known sample.
+          +@MainActor
+          +final class HealthBackgroundRefresh {
+          +    static let shared = HealthBackgroundRefresh()
+          +    private let defaults = UserDefaults.standard
+          +    private let key = "dev.zcydrkv7yh.loki.health-refresh"
+          +    private var retry: Task<Void, Never>?
+          +    private var scheduled = false
+          +    private var registered = false
+          +
+          +    var enabled: Bool {
+          +        HealthRefreshPolicy.allowed(sharing: defaults.bool(forKey: "healthAutoSync"),
+          +                                    background: defaults.bool(forKey: "healthBackground"))
+          +    }
+          +
+          +    func launch() {
+          +        guard !registered else { return }
+          +        registered = BGTaskScheduler.shared.register(forTaskWithIdentifier: key, using: .main) { task in
+          +            Task { @MainActor in
+          +                let job = HealthRefreshJob(task)
+          +                job.start()
+          +            }
+          +        }
+          +        guard registered else {
+          +            defaults.set(true, forKey: "healthRefreshUnavailable")
+          +            return
+          +        }
+          +        BGTaskScheduler.shared.getPendingTaskRequests { requests in
+          +            let identifiers = requests.map(\.identifier)
+          +            Task { @MainActor in
+          +                // A cold HealthKit launch must not delay an already queued refresh.
+          +                if !self.enabled || !identifiers.contains(self.key) { self.schedule() }
+          +                else { self.scheduled = true }
+          +            }
+          +        }
+          +    }
+          +
+          +    func schedule() {
+          +        guard enabled else {
+          +            retry?.cancel()
+          +            retry = nil
+          +            scheduled = false
+          +            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: key)
+          +            return
+          +        }
+          +        // Frequent observer notifications must not keep pushing out the fallback.
+          +        let now = Date()
+          +        guard registered, !scheduled else { return }
+          +        let request = BGAppRefreshTaskRequest(identifier: key)
+          +        let earliest = now.addingTimeInterval(15 * 60)
+          +        request.earliestBeginDate = earliest
+          +        do {
+          +            try BGTaskScheduler.shared.submit(request)
+          +            scheduled = true
+          +            defaults.set(false, forKey: "healthRefreshUnavailable")
+          +        } catch {
+          +            defaults.set(true, forKey: "healthRefreshUnavailable")
+          +        }
+          +    }
+          +
+          +    func beginScheduledRun() {
+          +        scheduled = false
+          +        schedule()
+          +    }
+          +
+          +    func deferRead() {
+          +        guard enabled else { return }
+          +        defaults.set(true, forKey: "healthReadDeferred")
+          +        schedule()
+          +    }
+          +
+          +    func readFinished(success: Bool) {
+          +        guard enabled else { return }
+          +        defaults.set(!success, forKey: "healthReadDeferred")
+          +        if success { defaults.set(Date(), forKey: "healthLastReadAttemptOK") }
+          +        else { schedule() }
+          +    }
+          +
+          +    func deferUpload() {
+          +        guard enabled else { return }
+          +        defaults.set(true, forKey: "healthUploadDeferred")
+          +        schedule()
+          +    }
+          +
+          +    func uploadFailed() {
+          +        guard enabled else { return }
+          +        deferUpload()
+          +        guard retry == nil, UIApplication.shared.isProtectedDataAvailable else { return }
+          +        retry = Task { @MainActor in
+          +            defer { self.retry = nil }
+          +            for delay in [2, 12, 60] {
+          +                do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+          +                guard !Task.isCancelled, self.enabled, UIApplication.shared.isProtectedDataAvailable,
+          +                      self.defaults.bool(forKey: "healthUploadDeferred") else { return }
+          +                await HealthService.shared.syncPending()
+          +            }
+          +        }
+          +    }
+          +
+          +    func uploadFinished() {
+          +        defaults.set(false, forKey: "healthUploadDeferred")
+          +    }
+          +
+          +    func catchUp(force: Bool = false) async -> Bool {
+          +        guard enabled, !Task.isCancelled else { return false }
+          +        guard UIApplication.shared.isProtectedDataAvailable else { deferRead(); return false }
+          +        let service = HealthService.shared
+          +        let dirty = defaults.bool(forKey: "healthReadDeferred") || defaults.bool(forKey: "healthUploadDeferred")
+          +        if HealthRefreshPolicy.shouldRead(unlocked: true, retry: force || dirty,
+          +            lastRead: defaults.object(forKey: "healthLastReadAttemptOK") as? Date, now: Date()) {
+          +            service.sleepCacheUpdatedAt = nil
+          +            await service.refresh()
+          +        } else {
+          +            await service.syncPending()
+          +        }
+          +        guard enabled, !Task.isCancelled else { return false }
+          +        service.inventory.requestCatchUp()
+          +        return !defaults.bool(forKey: "healthReadDeferred") &&
+          +               !defaults.bool(forKey: "healthUploadDeferred") && service.pendingSnapshot == nil
+          +    }
+          +}
+          +
+          +@MainActor
+          +private final class HealthRefreshJob {
+          +    private var task: BGTask?
+          +    private var work: Task<Void, Never>?
+          +
+          +    init(_ task: BGTask) { self.task = task }
+          +
+          +    func start() {
+          +        let coordinator = HealthBackgroundRefresh.shared
+          +        coordinator.beginScheduledRun()
+          +        task?.expirationHandler = { [weak self] in
+          +            Task { @MainActor in self?.expire() }
+          +        }
+          +        work = Task { @MainActor in
+          +            let ok = await coordinator.catchUp(force: true)
+          +            self.finish(ok)
+          +        }
+          +    }
+          +
+          +    private func expire() {
+          +        guard task != nil else { return }
+          +        HealthBackgroundRefresh.shared.deferRead()
+          +        work?.cancel()
+          +        finish(false)
+          +    }
+          +
+          +    private func finish(_ ok: Bool) {
+          +        guard let task else { return }
+          +        self.task = nil
+          +        self.work = nil
+          +        task.expirationHandler = nil
+          +        task.setTaskCompleted(success: ok)
+          +    }
+          +}
+          +
+          +// Optional explicit wake-up for a personal Shortcuts automation. Never requests
+          +// permissions, runs chat or returns measurements to the shortcut.
+          +struct RefreshLokiHealthIntent: AppIntent {
+          +    static var title: LocalizedStringResource = "同步 Loki 健康数据"
+          +    static var description = IntentDescription("在设备已解锁且已开启自动分享和后台更新时，补传已授权的健康数据。")
+          +    static var openAppWhenRun = false
+          +
+          +    @MainActor
+          +    func perform() async throws -> some IntentResult {
+          +        guard await HealthBackgroundRefresh.shared.catchUp(force: true) else {
+          +            throw LokiError.message("尚未同步。请确认已开启自动同步与后台更新，设备解锁后会继续尝试。")
+          +        }
+          +        return .result()
+          +    }
+          +}
+          --- /dev/null
+          +++ b/Sources/App/HealthRefreshPolicy.swift
+          @@ -0,0 +1,24 @@
+          +import Foundation
+          +
+          +enum HealthRefreshPolicy {
+          +    static func allowed(sharing: Bool, background: Bool) -> Bool {
+          +        sharing && background
+          +    }
+          +
+          +    static func shouldRead(unlocked: Bool, retry: Bool, lastRead: Date?, now: Date) -> Bool {
+          +        guard unlocked else { return false }
+          +        guard !retry, let lastRead else { return true }
+          +        return now.timeIntervalSince(lastRead) >= 15 * 60 || lastRead > now
+          +    }
+          +
+          +    static func accepted(_ data: Data) -> Bool {
+          +        struct Receipt: Decodable { let stored: Bool }
+          +        return (try? JSONDecoder().decode(Receipt.self, from: data))?.stored == true
+          +    }
+          +
+          +    // The API orders snapshots by their original collection times. Never
+          +    // resurrect an old upload after the owner has turned sharing off.
+          +    static func canSend(enabled: Bool, sharing: Bool, unlocked: Bool) -> Bool {
+          +        unlocked && enabled == sharing
+          +    }
+          +}
+          --- /dev/null
+          +++ b/Tests/HealthRefreshPolicy/main.swift
+          @@ -0,0 +1,21 @@
+          +import Foundation
+          +
+          +let now = Date(timeIntervalSince1970: 1_800_000_000)
+          +for sharing in [false, true] {
+          +    for background in [false, true] {
+          +        precondition(HealthRefreshPolicy.allowed(sharing: sharing, background: background) == (sharing && background))
+          +    }
+          +    precondition(!HealthRefreshPolicy.canSend(enabled: true, sharing: sharing, unlocked: false))
+          +    precondition(HealthRefreshPolicy.canSend(enabled: true, sharing: sharing, unlocked: true) == sharing)
+          +    precondition(HealthRefreshPolicy.canSend(enabled: false, sharing: sharing, unlocked: true) != sharing)
+          +}
+          +precondition(!HealthRefreshPolicy.shouldRead(unlocked: false, retry: true, lastRead: nil, now: now))
+          +precondition(HealthRefreshPolicy.shouldRead(unlocked: true, retry: true, lastRead: now, now: now))
+          +precondition(HealthRefreshPolicy.shouldRead(unlocked: true, retry: false, lastRead: nil, now: now))
+          +precondition(!HealthRefreshPolicy.shouldRead(unlocked: true, retry: false, lastRead: now, now: now))
+          +precondition(HealthRefreshPolicy.shouldRead(unlocked: true, retry: false, lastRead: now.addingTimeInterval(-900), now: now))
+          +precondition(HealthRefreshPolicy.accepted(Data(#"{"stored":true}"#.utf8)))
+          +for value in [#"{"stored":false}"#, #"{"stored":1}"#, "{}", ""] {
+          +    precondition(!HealthRefreshPolicy.accepted(Data(value.utf8)))
+          +}
+          +print("Health sync scheduling, lock, opt-out and receipt checks passed")
+          PATCH
+          shasum -a 256 -c - <<'RESULT'
+          d29169a424dcbdd27304a8be3d093aac66edaef6abe2e0a608791d668b1b7b9e  Sources/App/HealthService.swift
+          5243ae2c4e3c3abd7eebc9504259b4a58d0d5ad0985be8db1cc4f30a45fc6151  Sources/App/Notifications.swift
+          df9a94932f53eb778529cfdb1513a56410b719400b89cd01e0d47a94c98a8588  Sources/App/HealthView.swift
+          d853f1abc1e4fbf32fa0ac64465e62f69f5938b2b0657bb717fe9173379d8858  Sources/App/NativeHealthSync.swift
+          caef677168161d506dbd741d2a010552a493b49ed2a7f4d6732a8642ff6b02a7  Sources/App/LokiApp.swift
+          827af460676a4522e7711ab75e10ca1fbf4daf797543c662b8c57a56178aae1a  Sources/App/HealthBackgroundRefresh.swift
+          c513b68ad86cbfa7fea6fc2922ae38277898f1f8e200e45a4224c7720a816fe2  Sources/App/HealthRefreshPolicy.swift
+          c400fbb0436bb582a89d982207d5e2bf7e2a3c6cfe66d48d29fca14add63c008  Tests/HealthRefreshPolicy/main.swift
+          RESULT
+          ruby <<'PROJECT'
+          require 'yaml'
+          path='project.yml'
+          spec=YAML.load_file(path)
+          settings=spec.fetch('settings').fetch('base')
+          abort 'Wrong source version' unless settings.fetch('CURRENT_PROJECT_VERSION').to_s=='112306'
+          settings['CURRENT_PROJECT_VERSION']='121701'
+          %w[Loki LokiLiveActivity FocusMonitor ShieldStyle ShieldActions UsageReport].each do |name|
+            spec.fetch('targets').fetch(name).fetch('info').fetch('properties')['CFBundleVersion']='121701'
+          end
+          info=spec.fetch('targets').fetch('Loki').fetch('info').fetch('properties')
+          info['UIBackgroundModes']=info.fetch('UIBackgroundModes') | ['fetch']
+          info['BGTaskSchedulerPermittedIdentifiers']=(info['BGTaskSchedulerPermittedIdentifiers'] || []) | ['dev.zcydrkv7yh.loki.health-refresh']
+          File.write(path,YAML.dump(spec))
+          PROJECT
+          swiftc -swift-version 5 Sources/App/HealthRefreshPolicy.swift Tests/HealthRefreshPolicy/main.swift -o "$RUNNER_TEMP/health-refresh-test"
+          "$RUNNER_TEMP/health-refresh-test"
+      - name: Test original voice stream response errors
+        working-directory: app-source
+        shell: bash
+        run: |
+          swiftc Sources/App/SpeechStreamResponseError.swift Sources/App/PCMDownload.swift Sources/App/SpeechTransportRetry.swift Tests/SpeechStreamResponse/main.swift -o "$RUNNER_TEMP/speech-response" && "$RUNNER_TEMP/speech-response"
+      - name: Test explicit voice replay and queue
+        working-directory: app-source
+        shell: bash
+        run: |
+          swiftc Sources/App/ManualVoiceReplay.swift Sources/App/SentencePlaybackQueue.swift Tests/ManualVoiceReplay/main.swift -o "$RUNNER_TEMP/replay-tap" && "$RUNNER_TEMP/replay-tap"
+      - name: Test Island replay and timing
+        working-directory: app-source
+        shell: bash
+        run: |
+          swiftc Sources/Shared/LokiIslandState.swift Sources/App/Models.swift Sources/App/IslandReplayTarget.swift Tests/IslandReplay/main.swift -o "$RUNNER_TEMP/replay" && "$RUNNER_TEMP/replay"
+      - name: Test desk reading continuation
+        working-directory: app-source
+        shell: bash
+        run: |
+          swiftc Sources/App/DeskChapterContinuation.swift Tests/DeskIslandFlowTests/main.swift -o "$RUNNER_TEMP/desk-flow" && "$RUNNER_TEMP/desk-flow"
+      - name: Test music moment identity
+        working-directory: app-source
+        shell: bash
+        run: |
+          swiftc Sources/App/MusicModels.swift Sources/App/MusicMoment.swift Tests/MusicMoments/main.swift -o "$RUNNER_TEMP/music-moments" && "$RUNNER_TEMP/music-moments"
+      - name: Test remote desk envelope decoding
+        working-directory: app-source
+        shell: bash
+        run: |
+          swiftc Sources/Shared/LokiIslandState.swift Tests/DeskPushEnvelope/main.swift -o "$RUNNER_TEMP/desk-push-envelope" && "$RUNNER_TEMP/desk-push-envelope" Tests/DeskPushEnvelope/start.json
+      - name: Test HealthKit authorization group and OS version policy
+        working-directory: app-source
+        shell: bash
+        run: |
+          swiftc -swift-version 5 Sources/App/HealthReadAccessPolicy.swift Tests/HealthReadAccess/main.swift -o "$RUNNER_TEMP/health-access"
+          "$RUNNER_TEMP/health-access"
+      - name: Test sleep selection and overnight readings
+        working-directory: app-source
+        shell: bash
+        run: |
+          swiftc -swift-version 5 Sources/App/SleepIntervals.swift Sources/App/SleepDetails.swift Tests/SleepWakeHealth/main.swift -o "$RUNNER_TEMP/test-sleep-wake"
+          "$RUNNER_TEMP/test-sleep-wake"
+      - name: Health archive payload identity and binary reconstruction
+        working-directory: app-source
+        shell: bash
+        run: |
+          swiftc -swift-version 5 Sources/App/HealthArchivePayload.swift Tests/HealthArchivePayload/main.swift -o "$RUNNER_TEMP/health-archive-payload"
+          "$RUNNER_TEMP/health-archive-payload"
+      - name: Health archive scheduling and fairness
+        working-directory: app-source
+        shell: bash
+        run: |
+          swiftc -swift-version 5 Sources/App/HealthArchiveSchedule.swift Tests/HealthArchiveSchedule/main.swift -o "$RUNNER_TEMP/health-archive-scheduling"
+          "$RUNNER_TEMP/health-archive-scheduling"
+      - name: Test app presence, typing and voice activity
+        working-directory: app-source
+        shell: bash
+        run: |
+          swiftc -swift-version 5 -parse-as-library Sources/App/CompanionInteraction.swift Tests/CompanionInteractionRegression/main.swift -o "$RUNNER_TEMP/test-interaction"
+          "$RUNNER_TEMP/test-interaction"
+      - name: Test message timestamps and legacy conversation order
+        shell: bash
+        working-directory: app-source
+        run: |
+          swiftc Sources/App/Models.swift Sources/App/ChatHistoryTiming.swift Tests/MessageTimes/main.swift -o "$RUNNER_TEMP/loki-message-times"
+          "$RUNNER_TEMP/loki-message-times"
+      - name: Test notification routing and inbox
+        shell: bash
+        working-directory: app-source
+        run: |
+          swiftc Sources/App/ChatNotificationInbox.swift Tests/NotificationRouting/main.swift -o "$RUNNER_TEMP/loki-notification-routing"
+          "$RUNNER_TEMP/loki-notification-routing"
+      - name: Test public reasoning and tool display
+        shell: bash
+        working-directory: app-source
+        run: |
+          awk '/^struct ChatItem:/ { exit } { print }' Sources/App/Models.swift > "$RUNNER_TEMP/display-tests.swift"
+          cat >> "$RUNNER_TEMP/display-tests.swift" <<'SWIFT'
+          let prefix = "Activity · Compare the two options."
+          let tool = "Used the music search tool."
+          let stages = "Activity · Received your message.\nWriting the reply."
+          precondition(TurnProgressContent(summary: prefix, activity: tool).summary == prefix)
+          precondition(TurnProgressContent(summary: prefix, activity: tool).activity == tool)
+          precondition(TurnProgressContent(summary: stages).isEmpty)
+          precondition(TurnProgressContent(summary: "Activity · " + tool, activity: tool).summary == nil)
+          precondition(TurnProgressContent(summary: "Activity · " + tool, activity: tool).activity == tool)
+          precondition(TurnProgressContent(summary: "Compare the options.").summary == "Compare the options.")
+          precondition(TurnProgressContent(activity: tool).summary == nil)
+          precondition(TurnProgressContent(activity: tool).activity == tool)
+          print("Public progress and tool display regressions passed")
+          SWIFT
+          swift "$RUNNER_TEMP/display-tests.swift"
+      - name: Verify calibrated pointer math
+        run: |
+          cat app-source/Sources/App/PhonePointerMath.swift app-source/review/tests/pointer-math-check.swift > /tmp/pointer-check.swift
+          swift /tmp/pointer-check.swift
+      - name: Generate project
+        working-directory: app-source
+        run: |
+          command -v xcodegen || brew install xcodegen
+          swift scripts/generate-app-icon.swift
+          xcodegen generate --spec project.yml
+          mkdir -p build
+      - name: Compile real iPhone architecture
+        working-directory: app-source
+        run: |
+          xcodebuild -project Loki.xcodeproj -scheme Loki -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/Device CODE_SIGNING_ALLOWED=NO build > build/device.log 2>&1 || { tail -100 build/device.log; exit 1; }
+          python3 scripts/verify-device-build.py build/Device/Build/Products/Debug-iphoneos/Loki.app
+          ditto -c -k --sequesterRsrc --keepParent build/Device/Build/Products/Debug-iphoneos/Loki.app build/Loki-screen-control-unsigned.zip
+      - name: Verify device App Intent metadata
+        working-directory: app-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'INTENTS'
+          from pathlib import Path
+          import json,plistlib
+          app=Path('build/Device/Build/Products/Debug-iphoneos/Loki.app')
+          widget=next(p for p in (app/'PlugIns').glob('*.appex') if 'liveactivity' in plistlib.loads((p/'Info.plist').read_bytes())['CFBundleIdentifier'])
+          infos=[app/'Info.plist', *sorted(app.glob('PlugIns/*.appex/Info.plist'))]
+          assert len(infos)==6, 'Expected the app and five extensions'
+          assert all(plistlib.loads(p.read_bytes())['CFBundleVersion']=='121701' for p in infos), 'Bundle version mismatch'
+          print('Verified six iPhoneOS bundle versions at 121701')
+          info=plistlib.loads((app/'Info.plist').read_bytes())
+          assert 'fetch' in info['UIBackgroundModes'], 'Health background refresh mode missing'
+          assert 'dev.zcydrkv7yh.loki.health-refresh' in info['BGTaskSchedulerPermittedIdentifiers'], 'Health task missing'
+          assert 'RefreshLokiHealthIntent' in (app/'Metadata.appintents'/'extract.actionsdata').read_text(), 'Health shortcut missing'
+          expected={'LokiIslandAudioIntent','LokiMomentControlIntent'}
+          found=set()
+          for bundle in (app,widget):
+              m=bundle/'Metadata.appintents'/'extract.actionsdata'
+              if m.exists():
+                  data=json.dumps(json.loads(m.read_bytes()))
+                  found.update(s for s in expected if s in data)
+                  print(bundle.name,'extracted App Intent metadata',m.stat().st_size)
+              binary=bundle/plistlib.loads((bundle/'Info.plist').read_bytes())['CFBundleExecutable']
+              body=b''.join(p.read_bytes() for p in (binary,*bundle.glob('*.debug.dylib')))
+              assert all(x.encode() in body for x in expected),bundle.name
+          assert found==expected,sorted(expected-found)
+          INTENTS
+      - name: Upload verified iPhone architecture
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: loki-health-recovery-121701-device
+          path: |
+            app-source/build/device.log
+            app-source/build/Loki-screen-control-unsigned.zip
+          if-no-files-found: error
+          retention-days: 1
+      - name: Preserve compiler diagnostics if the device build fails
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: loki-health-recovery-121701-diagnostics
+          path: app-source/build/device.log
+          if-no-files-found: ignore
+          retention-days: 1
+      - name: Install and launch iPhone simulator build
+        working-directory: app-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/island-devices.json"
+          xcrun simctl list runtimes -j > "$RUNNER_TEMP/island-runtimes.json"
+          device="$(python3 - "$RUNNER_TEMP/island-devices.json" "$RUNNER_TEMP/island-runtimes.json" <<'SELECT_DEVICE'
+          import json,re,sys
+          from pathlib import Path
+          by_runtime=json.loads(Path(sys.argv[1]).read_text())['devices']
+          runtimes={r['identifier']:r for r in json.loads(Path(sys.argv[2]).read_text())['runtimes']}
+          options=[]
+          for key,devices in by_runtime.items():
+              if '.iOS-' not in key:continue
+              match=re.match(r'([0-9]+)(?:[.-]([0-9]+))?',runtimes.get(key,{}).get('version','') or key.split('.iOS-')[-1])
+              if not match:continue
+              version=(int(match[1]),int(match[2] or 0))
+              if version<(26,0):continue
+              for d in devices:
+                  if d['name'].startswith('iPhone') and d.get('isAvailable',True):
+                      rank=(d['name']=='iPhone 18 Pro Max',version==(27,2),'Pro Max' in d['name'],version,'Pro' in d['name'])
+                      options.append((rank,d['udid'],d['name'],version))
+          assert options, 'No compatible iPhone simulator is installed'
+          _,udid,name,version=max(options)
+          print(f'Running on {name}, iOS {version[0]}.{version[1]}',file=sys.stderr)
+          print(udid)
+          SELECT_DEVICE
+          )"
+          xcrun simctl boot "$device" || true
+          xcrun simctl bootstatus "$device" -b
+          mkdir -p build
+          xcodebuild -project Loki.xcodeproj -scheme Loki -configuration Debug -sdk iphonesimulator -destination "id=$device" -derivedDataPath build/Simulator CODE_SIGNING_ALLOWED=NO build > build/simulator.log 2>&1 || { tail -100 build/simulator.log; exit 1; }
+          app='build/Simulator/Build/Products/Debug-iphonesimulator/Loki.app'
+          python3 - "$app" <<'VERIFY_SIM_BUILD'
+          import plistlib,sys
+          from pathlib import Path
+          app=Path(sys.argv[1]); infos=[app/'Info.plist',*sorted(app.glob('PlugIns/*.appex/Info.plist'))]
+          assert len(infos)==6 and all(plistlib.loads(p.read_bytes())['CFBundleVersion']=='121701' for p in infos)
+          print('Verified six simulator bundle versions at 121701')
+          VERIFY_SIM_BUILD
+          xcrun simctl install "$device" "$app"
+          bundle="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")"
+          result="$(xcrun simctl launch "$device" "$bundle")"
+          pid="$(echo "$result" | awk '{print $NF}')"
+          sleep 3
+          ps -p "$pid" -o pid= >/dev/null
+          xcrun simctl terminate "$device" "$bundle"
+          second="$(xcrun simctl launch "$device" "$bundle")"
+          second_pid="$(echo "$second" | awk '{print $NF}')"
+          test "$pid" != "$second_pid"
+          sleep 5
+          ps -p "$second_pid" -o pid= >/dev/null
+          echo "Verified first and second launches for $bundle"
+      - name: Print simulator diagnostics
+        working-directory: app-source
+        if: failure()
+        shell: bash
+        run: |
+          if test -f build/simulator.log; then tail -100 build/simulator.log; fi
